@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { FACTORY, actionLabel, describe, keysFor, parseLayoutFile, position } from "../js/layout.js";
+import { FACTORY, actionLabel, describe, indexOf, keysFor, parseLayoutFile, position } from "../js/layout.js";
 import { CAPITALS, buildSteps, makeLine, measure, record, statKey, stepPassed } from "../js/lessons.js";
 
 const swap = (pairs) => pairs.reduce((layout, [a, b]) => {
@@ -99,4 +99,33 @@ test("layout files", () => {
   assert.throws(() => parseLayoutFile('{"type":"chords"}'));
   assert.throws(() => parseLayoutFile('{"type":"layout","layout":[[1,2]]}'));
   assert.equal(actionLabel(600), "");
+});
+
+test("every layout gives a line at every stage, even when the letters make no words", () => {
+  const letters = [..."abcdefghijklmnopqrstuvwxyz"].map((c) => c.charCodeAt(0));
+  const only = (chars) => { // a layout whose first step has just these letters
+    const rest = letters.filter((c) => !chars.includes(String.fromCharCode(c)));
+    const layout = FACTORY.map((layer) => layer.map((k) => (letters.includes(k) ? 0 : k)));
+    const first = [indexOf("left", "index", "s"), indexOf("right", "index", "s")];
+    [...chars].forEach((c, i) => { layout[0][first[i]] = c.charCodeAt(0); });
+    layout[0].forEach((k, i) => { if (!k && rest.length && !["index"].includes(position(i).name)) layout[0][i] = rest.shift(); });
+    return layout;
+  };
+  const layouts = [only("tl"), only("t"), only("qz")];
+  for (let n = 0; n < 15; n++) {
+    const order = [...letters].sort(() => rng() - 0.5);
+    layouts.push(FACTORY.map((layer) => layer.map((k) => (letters.includes(k) ? order[k - 97] : k))));
+  }
+  for (const layout of layouts) {
+    const steps = buildSteps(layout);
+    for (let step = 0; step < steps.length; step++) {
+      for (const tries of [0, 8, 20]) {
+        const stats = {};
+        steps.slice(0, step).forEach((s) => train(stats, s.chars));
+        train(stats, steps[step].chars, tries);
+        const line = makeLine(steps, step, stats, 20, rng);
+        assert.ok(line.trim().length >= 8 && line.endsWith(" "), `${steps[step].title}: ${line}`);
+      }
+    }
+  }
 });

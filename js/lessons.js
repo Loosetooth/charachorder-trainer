@@ -4,6 +4,7 @@ import { COMMON, RARER } from "./words.js";
 
 const WINDOW = 20; // attempts that count towards fluency
 const INTRO = 8; // attempts in drills before a character appears in words
+const MIN_WORDS = 5; // with fewer words to choose from, drills go on
 export const CAPITALS = "⇧";
 
 const INWARD = { left: "e", right: "w" };
@@ -72,6 +73,11 @@ function pickWeighted(list, weights, rng) {
   return list[weights.findIndex((w) => (at -= w) < 0)] ?? list.at(-1);
 }
 
+/** Groups of 2 to 4 characters, mostly from `main`. */
+const drill = (main, others, rng) => Array.from({ length: 8 }, () =>
+  Array.from({ length: 2 + Math.floor(rng() * 3) }, (_, i) => (i === 0 || !others.length || rng() < 0.6 ? pick(main, rng) : pick(others, rng))).join(""),
+).join(" ") + " ";
+
 /** One line of practice text for step `step`. New characters are introduced two at a time. */
 export function makeLine(steps, step, stats, goalWpm, rng = Math.random) {
   const active = steps.slice(0, step + 1).flatMap((s) => s.chars);
@@ -84,15 +90,14 @@ export function makeLine(steps, step, stats, goalWpm, rng = Math.random) {
   if (fresh.length) {
     const now = fresh.slice(0, 2);
     const known = steps[step].chars.filter((ch) => ch !== " " && !fresh.includes(ch));
-    return Array.from({ length: 8 }, () =>
-      Array.from({ length: 2 + Math.floor(rng() * 3) }, (_, i) => (i === 0 || !known.length || rng() < 0.6 ? pick(now, rng) : pick(known, rng))).join(""),
-    ).join(" ") + " ";
+    return drill(now, known, rng);
   }
 
   const allowed = new Set(letters);
   const usable = (word) => [...word].every((ch) => allowed.has(ch));
   let pool = COMMON.filter(usable);
   if (pool.length < 60) pool = pool.concat(RARER.filter(usable));
+  if (pool.length < MIN_WORDS) return drill(letters, [], rng); // e.g. only T and L: no words to make
   const scores = pool.map((word) => {
     const w = [...new Set(word)].map((ch) => weakness[ch]);
     return (w.reduce((a, b) => a + b, 0) / w.length) ** 3;
