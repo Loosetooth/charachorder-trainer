@@ -9,6 +9,7 @@ Learn to touch type on a CharaChorder One, a couple of letters at a time:
 - New characters come two at a time in short drills, then in real words. Weak ones come up more often.
 - A character is learned after 20 tries with at most one mistake at your goal speed. The next step opens when all of them are. You can also click any step.
 - After the letters come punctuation, capitals and numbers.
+- A separate [push test](https://loosetooth.github.io/charachorder-trainer/push-test.html) times every push and some quick pairs, to find out which places suit your hands before you choose a layout. You can save the results as a file.
 
 Everything stays in your browser. Turn chording off on the device while you learn, or fast letters may turn into words.
 

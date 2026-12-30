@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Push test · CharaChorder trainer</title>
+<meta name="description" content="Measure which pushes on a CharaChorder One are easy for your hands.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2317172b'/><circle cx='16' cy='16' r='5' fill='%23ffd23f'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Push test</h1>
+  <div class="controls"><a href="./">Back to the trainer</a></div>
+</header>
+<main>
+  <p id="notice" role="status" hidden></p>
+  <section class="practice push" aria-label="Test">
+    <p id="title"></p>
+    <p id="dots" aria-hidden="true"></p>
+    <p id="hint" aria-live="polite"></p>
+    <progress id="part" max="1" value="0"></progress>
+    <div class="buttons">
+      <button id="start" type="button" class="primary">Start</button>
+      <button id="save" type="button" class="primary" hidden>Save the results</button>
+      <button id="redo" type="button" hidden>Redo the last one</button>
+      <button id="skip" type="button" hidden>Skip this one</button>
+      <button id="again" type="button" class="quiet" hidden>Erase and start over</button>
+    </div>
+  </section>
+  <section class="stage" aria-label="Your CharaChorder">
+    <svg id="left" viewBox="0 0 525 510" role="img" aria-label="Left half"></svg>
+    <svg id="right" viewBox="0 0 525 510" role="img" aria-label="Right half"></svg>
+  </section>
+</main>
+<script type="module" src="js/push-page.js"></script>
+</body>
+</html>

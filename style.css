@@ -82,3 +82,14 @@ progress { width: 100%; accent-color: var(--good); }
   .numbers { display: flex; flex-wrap: wrap; gap: 4px 20px; align-items: baseline; }
 }
 @media (prefers-reduced-motion: reduce) { .key { transition: none; } }
+
+.controls a { color: inherit; }
+.push p { margin: 0 auto; max-width: 68ch; }
+.push #title { font-size: 24px; font-weight: 700; }
+.push #dots { min-height: 1.5em; color: var(--good); font-size: 22px; letter-spacing: 6px; }
+.push #dots.miss { color: var(--wrong); }
+.push #hint { min-height: 3em; margin: 6px auto 0; }
+.push progress { width: min(420px, 100%); margin: 8px 0 12px; }
+.buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.key .markable { cursor: pointer; }
+.key .markable + text { pointer-events: none; }
