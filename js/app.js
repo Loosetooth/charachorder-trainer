@@ -80,7 +80,7 @@ function showProgress() {
   const total = timed.reduce((sum, s) => sum + s.ms, 0);
   $("wpm").textContent = timed.length > 4 ? Math.round((timed.length / 5) / (total / 60000)) : "–";
   $("accuracy").textContent = session.length > 4 ? `${Math.round((100 * session.filter((s) => s.correct).length) / session.length)}%` : "–";
-  $("explain").textContent = `A character is learned after 20 tries at ${state.goal} WPM with at most one mistake. The next step opens when all of them are.`;
+  $("explain").textContent = `A character is learned after 20 tries at ${state.goal} WPM with at most one mistake. When all of them are, you can go on or keep practising.`;
   $("steps").replaceChildren(...steps.map((step, i) => {
     const li = document.createElement("li");
     const button = document.createElement("button");
@@ -106,10 +106,21 @@ function showProgress() {
 function goTo(step) {
   state.step = step;
   save();
+  notice("");
   lastTime = null;
   newLine();
   show();
   showProgress();
+}
+
+/** Moving on is the learner's choice: practising a finished step for longer is fine. */
+function offerNextStep() {
+  const next = steps[state.step + 1];
+  const button = document.createElement("button");
+  button.type = "button";
+  button.textContent = `Next step: ${next.title.toLowerCase()}`;
+  button.onclick = () => goTo(state.step + 1);
+  notice("You have learned everything in this step. Keep practising until it feels easy, or go on.", button);
 }
 
 /** A chord types a whole word at once, far faster than anyone can push switches one by one. */
@@ -149,8 +160,7 @@ document.addEventListener("keydown", (event) => {
     at++;
     if (at === line.length) {
       if (state.step < steps.length - 1 && steps.slice(0, state.step + 1).every((s) => stepPassed(s, state.stats))) {
-        state.step++;
-        notice(`New step: ${steps[state.step].title.toLowerCase()} (${steps[state.step].chars.join(" ")}).`);
+        offerNextStep();
       }
       newLine();
     }
