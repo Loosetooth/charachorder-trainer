@@ -91,5 +91,8 @@ progress { width: 100%; accent-color: var(--good); }
 .push #hint { min-height: 3em; margin: 6px auto 0; }
 .push progress { width: min(420px, 100%); margin: 8px 0 12px; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.layers { padding-top: 0; }
+.layers p { margin: 8px 0 0; }
+.layers [aria-pressed="true"] { border: 2px solid var(--good); padding: 0 13px; }
 .key .markable { cursor: pointer; }
 .key .markable + text { pointer-events: none; }

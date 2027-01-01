@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { FACTORY, actionLabel, position } from "../js/layout.js";
-import { describeCombo, down, empty, places, up } from "../js/held.js";
+import { describeCombo, down, empty, layerOf, places, up } from "../js/held.js";
 
 const press = (combo, key, time) => down(combo, key, key, [], time);
 
@@ -26,4 +26,24 @@ test("quick pushes one after the other are not called simultaneous", () => {
   let c = up(press(empty(), "t", 1000), "t");
   c = up(press(c, "h", 1080), "h");
   assert.match(describeCombo(c), /at most 1 of these 2/);
+});
+
+test("a key on another layer shows that layer and the key to hold", () => {
+  const names = (at) => at.map((i) => `${position(i).hand} ${position(i).name}`);
+  const five = places(FACTORY, "5");
+  assert.equal(layerOf(FACTORY, five), 1);
+  assert.ok(names(five).some((name) => name.endsWith("pinky")));
+  assert.equal(layerOf(FACTORY, places(FACTORY, "%")), 1, "Shift is left out, Num is not");
+  assert.equal(places(FACTORY, "%").length, 4, "two Num keys and a 5 on each hand");
+  assert.equal(layerOf(FACTORY, places(FACTORY, "F5")), 2);
+  assert.equal(layerOf(FACTORY, places(FACTORY, "t")), 0);
+});
+
+test("a symbol that is also on Num is not shown on the lowest thumb switch", () => {
+  const layout = FACTORY.map((layer) => [...layer]);
+  assert.equal(position(places(layout, "-").at(-1)).name, "thumb3");
+  const ring = layout[0].findIndex((_, i) => position(i).hand === "right" && position(i).name === "ring" && position(i).dir === "s");
+  layout[1][ring] = 45;
+  assert.equal(places(layout, "-").at(-1), ring);
+  assert.equal(layerOf(layout, places(layout, "-")), 1);
 });

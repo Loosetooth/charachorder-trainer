@@ -19,11 +19,19 @@
     <p id="hint" aria-live="polite">Everything you hold lights up. Turn chording off on your device first.</p>
     <p id="earlier" class="small"></p>
   </section>
+  <section class="practice layers" aria-label="Layers">
+    <div id="layers" class="buttons">
+      <button value="0">Letters</button>
+      <button value="1">Num</button>
+      <button value="2">Fn and mouse</button>
+    </div>
+    <p id="how" class="small"></p>
+  </section>
   <section class="stage" aria-label="Your CharaChorder">
     <svg id="left" viewBox="0 0 525 510" role="img" aria-label="Left half"></svg>
     <svg id="right" viewBox="0 0 525 510" role="img" aria-label="Right half"></svg>
   </section>
-  <p class="practice small"><span id="source"></span> Keys that are in two places, like Space, light up in both.</p>
+  <p class="practice small"><span id="source"></span> Keys that are in two places, like Space, light up in both. Your device doesn't tell the computer when you hold Num or Fn, so the picture changes when the first key from that layer arrives. → is an arrow key, ⇨ moves the mouse pointer and ⇉ scrolls. In the middle of a switch, L, M and R are the mouse clicks.</p>
 </main>
 <script type="module" src="js/keys-page.js"></script>
 </body>

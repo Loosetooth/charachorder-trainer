@@ -8,7 +8,7 @@ const LABELS = {
   middle2: "middle finger, lower switch", ring2: "ring finger, lower switch",
 };
 const SPACE_RIGHT = 544;
-const HOLD = { shift: [513, 517], layer2: [550, 551] };
+export const HOLD = { shift: [513, 517], layer2: [550, 551], layer3: [552, 553] };
 const SHIFTED = Object.fromEntries(
   [...'!1@2#3$4%5^6&7*8(9)0_-+={[}]|\\:;"\'<,>.?/~`'].reduce((out, c, i, all) => (i % 2 ? out : [...out, [c, all[i + 1]]]), []),
 );
@@ -53,10 +53,10 @@ function ways(layout, ch) {
   return out;
 }
 
-/** The best way to type `ch`: fewest keys, then the hand that did not type the previous character. */
+/** The best way to type `ch`: fewest keys, if possible not on the lowest thumb switch, then the hand that did not type the previous character. */
 export function keysFor(layout, ch, previousHand) {
   const all = ways(layout, ch);
-  const cost = (keys) => keys.length * 2 + (position(keys.at(-1)).hand === previousHand ? 1 : 0);
+  const cost = (keys) => keys.length * 2 + (position(keys.at(-1)).name === "thumb3" ? 3 : 0) + (position(keys.at(-1)).hand === previousHand ? 1 : 0);
   return all.sort((a, b) => cost(a) - cost(b))[0] ?? null;
 }
 
@@ -74,8 +74,9 @@ export function describe(keys) {
 const ACTION_LABELS = {
   32: "␣", 544: "␣", 127: "Del", 296: "⏎", 297: "Esc", 298: "⌫", 299: "Tab", 335: "→", 336: "←", 337: "↓", 338: "↑",
   512: "Ctrl", 516: "Ctrl", 513: "Shift", 517: "Shift", 514: "Alt", 518: "Alt", 515: "Super", 519: "Super",
-  536: "Dup", 540: "Mirror", 542: "Mirror", 550: "Num", 551: "Num", 562: "Click", 563: "R-click",
-  565: "→", 566: "←", 567: "↓", 568: "↑",
+  536: "Dup", 540: "Mirror", 542: "Mirror", 550: "Num", 551: "Num", 552: "Fn", 553: "Fn", 562: "Click", 563: "R-click",
+  565: "⇨", 566: "⇦", 567: "⇩", 568: "⇧", 569: "⇉", 570: "⇇", 571: "⇊", 572: "⇈", // mouse pointer, then scrolling
+  ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [314 + i, `F${i + 1}`])),
 };
 export function actionLabel(code) {
   return ACTION_LABELS[code] ?? (code > 32 && code < 127 ? String.fromCharCode(code) : "");
@@ -105,4 +106,8 @@ export const FACTORY = [
     0, 96, 512, 61, 124, 0, 513, 514, 550, 540, 0, 569, 572, 570, 571, 0, 565, 568, 566, 567,
     0, 563, 63, 519, 297, 0, 98, 120, 91, 93, 0, 55, 56, 57, 48, 0, 49, 296, 51, 50, 0, 52, 299, 54, 53,
     0, 61, 516, 59, 115, 0, 517, 518, 551, 542, 0, 570, 572, 569, 571, 0, 566, 568, 565, 567],
+  [0, 47, 45, 515, 297, 0, 119, 324, 325, 122, 0, 320, 321, 322, 323, 0, 314, 298, 316, 315, 0, 317, 127, 319, 318, 0, 39, 512,
+    44, 117, 552, 513, 514, 0, 540, 0, 335, 338, 336, 337, 0, 569, 572, 570, 571, 0, 563, 63, 519, 297, 0, 98, 324, 325, 113, 0,
+    320, 321, 322, 323, 0, 314, 296, 316, 315, 0, 317, 299, 319, 318, 0, 121, 516, 59, 115, 553, 517, 518, 0, 542, 0, 336, 338, 335,
+    337, 0, 570, 572, 569, 571],
 ];
