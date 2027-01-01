@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live keys · CharaChorder trainer</title>
+<meta name="description" content="See which keys of a CharaChorder One you press at the same time.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='16' r='15' fill='%2317172b'/><circle cx='16' cy='16' r='5' fill='%23ffd23f'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Live keys</h1>
+  <div class="controls"><a href="./">Back to the trainer</a></div>
+</header>
+<main>
+  <section class="practice push" aria-label="Keys">
+    <p id="title">Press some keys</p>
+    <p id="hint" aria-live="polite">Everything you hold lights up. Turn chording off on your device first.</p>
+    <p id="earlier" class="small"></p>
+  </section>
+  <section class="stage" aria-label="Your CharaChorder">
+    <svg id="left" viewBox="0 0 525 510" role="img" aria-label="Left half"></svg>
+    <svg id="right" viewBox="0 0 525 510" role="img" aria-label="Right half"></svg>
+  </section>
+  <p class="practice small"><span id="source"></span> Keys that are in two places, like Space, light up in both.</p>
+</main>
+<script type="module" src="js/keys-page.js"></script>
+</body>
+</html>
