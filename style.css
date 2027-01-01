@@ -38,6 +38,7 @@ button:hover, select:hover { border-color: var(--good); }
 #line .missed { color: var(--wrong); opacity: 1; }
 #line .now { border-radius: 5px; background: var(--next); color: #17172b; box-shadow: 0 0 0 3px var(--next); }
 #line .now.bad { background: var(--wrong); box-shadow: 0 0 0 3px var(--wrong); }
+#line.special span { display: inline-block; min-width: 1.8em; margin: 0 .2em; }
 #hint { min-height: 1.5em; margin: 6px 0 0; color: var(--soft); }
 
 .stage { flex: 1; display: flex; justify-content: center; align-items: center; gap: clamp(8px, 4vw, 72px); padding: 24px max(3vw, 12px); background: var(--stage); }
@@ -62,8 +63,8 @@ button:hover, select:hover { border-color: var(--good); }
 #steps { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; align-content: start; }
 #steps button { display: block; min-height: 72px; padding: 8px 12px; text-align: left; font-size: 13px; color: var(--soft); }
 #steps button[aria-current] { border: 2px solid var(--good); padding: 7px 11px; color: var(--ink); }
-#steps .chars { display: flex; gap: 5px; margin-top: 5px; }
-#steps .chars span { position: relative; width: 24px; height: 30px; border-radius: 5px; overflow: hidden; background: light-dark(#ecedfa, #24264a); color: var(--ink); font: 600 16px/26px ui-monospace, monospace; text-align: center; }
+#steps .chars { display: flex; flex-wrap: wrap; max-width: 420px; gap: 5px; margin-top: 5px; }
+#steps .chars span { position: relative; min-width: 24px; padding: 0 4px; height: 30px; border-radius: 5px; overflow: hidden; background: light-dark(#ecedfa, #24264a); color: var(--ink); font: 600 16px/26px ui-monospace, monospace; text-align: center; }
 #steps .chars span::after { content: ""; position: absolute; left: 0; bottom: 0; height: 4px; width: var(--p); background: var(--good); }
 #steps .chars .passed { background: var(--good); color: var(--page); }
 

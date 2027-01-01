@@ -40,7 +40,7 @@ test("space alternates hands, capitals and digits use holds on the other hand", 
 
 test("steps follow the loaded layout and cover every letter once", () => {
   for (const layout of [FACTORY, OURS]) {
-    const letters = buildSteps(layout).flatMap((s) => s.chars).filter((c) => /[a-z]/.test(c));
+    const letters = buildSteps(layout).flatMap((s) => s.chars).filter((c) => /^[a-z]$/.test(c));
     assert.equal(letters.length, 26);
     assert.equal(new Set(letters).size, 26);
   }
@@ -60,7 +60,7 @@ test("lines only use characters that were unlocked and introduced", () => {
     const allowed = new Set(steps.slice(0, step + 1).flatMap((s) => s.chars));
     for (let i = 0; i < 60; i++) {
       const line = makeLine(steps, step, stats, 20, rng);
-      assert.ok(line.endsWith(" "));
+      assert.ok(Array.isArray(line) || line.endsWith(" "));
       for (const ch of line) assert.ok(allowed.has(statKey(ch)), `"${ch}" in step ${step}: ${line}`);
     }
   }
@@ -124,8 +124,37 @@ test("every layout gives a line at every stage, even when the letters make no wo
         steps.slice(0, step).forEach((s) => train(stats, s.chars));
         train(stats, steps[step].chars, tries);
         const line = makeLine(steps, step, stats, 20, rng);
-        assert.ok(line.trim().length >= 8 && line.endsWith(" "), `${steps[step].title}: ${line}`);
+        assert.ok(Array.isArray(line) ? line.length === 12 : line.trim().length >= 8 && line.endsWith(" "), `${steps[step].title}: ${line}`);
       }
     }
   }
+});
+
+test("no hint asks one switch to go two ways", () => {
+  for (const layout of [FACTORY, OURS]) {
+    for (const ch of buildSteps(layout).flatMap((s) => s.chars)) {
+      const keys = keysFor(layout, ch === CAPITALS ? "E" : ch);
+      assert.equal(new Set(keys.map((i) => Math.floor(i / 5))).size, keys.length, `${ch}: ${describe(keys)}`);
+    }
+  }
+  assert.deepEqual(keysFor(FACTORY, "!").map((i) => position(i).name).slice(0, 2), ["pinky", "pinky"]);
+});
+
+test("special keys are found, F-keys on the third layer", () => {
+  assert.equal(FACTORY[0][keysFor(FACTORY, "Esc").at(-1)], 297);
+  const f5 = keysFor(FACTORY, "F5");
+  assert.equal(FACTORY[2][f5.at(-1)], 318);
+  assert.ok([552, 553].includes(FACTORY[0][f5[0]]));
+  assert.equal(keysFor(FACTORY.slice(0, 2), "F5"), null);
+  assert.equal(statKey("F5"), "F5");
+  assert.equal(statKey("F"), CAPITALS);
+});
+
+test("brackets come in pairs", () => {
+  const steps = buildSteps(OURS), stats = {};
+  steps.forEach((s) => train(stats, s.chars));
+  const at = steps.findIndex((s) => s.chars.includes("("));
+  const text = Array.from({ length: 200 }, () => makeLine(steps, at, stats, 20, rng)).join("");
+  assert.match(text, /\([a-zA-Z]+\)/);
+  assert.equal(text.split("(").length, text.split(")").length);
 });

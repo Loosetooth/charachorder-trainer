@@ -1,7 +1,8 @@
-import { FACTORY, actionLabel, describe, isLetter, keysFor, parseLayoutFile, position } from "./layout.js";
+import { FACTORY, SPECIAL, actionLabel, describe, isLetter, keysFor, parseLayoutFile, position } from "./layout.js";
 import { CAPITALS, buildSteps, makeLine, measure, record, statKey, stepPassed } from "./lessons.js";
 import { readDevice, supported } from "./device.js";
 import { drawDevice, pointAt } from "./draw.js";
+import { layerOf } from "./held.js";
 
 const $ = (id) => document.getElementById(id);
 const STORE = "charachorder-trainer";
@@ -15,6 +16,7 @@ const state = {
 };
 const save = () => localStorage.setItem(STORE, JSON.stringify(state));
 const layout = () => state.layout ?? FACTORY;
+const LABELS = Object.fromEntries(Object.entries(SPECIAL).map(([label, [key]]) => [key, label]));
 
 let steps = buildSteps(layout());
 let line = "", at = 0, missed = new Set(), lastTime = null, previousHand = null;
@@ -44,6 +46,7 @@ function newLine() {
 }
 
 function show() {
+  $("line").className = steps[state.step].special ? "special" : "";
   $("line").replaceChildren(...[...line].map((ch, i) => {
     const span = document.createElement("span");
     span.textContent = ch === " " && i === at ? "␣" : ch;
@@ -62,10 +65,7 @@ function showHint() {
   labelDevice(0);
   $("hint").textContent = "";
   const reveal = () => {
-    // Characters from the second layer are only visible while the Num switch is held, so show that layer.
-    const last = layout()[0][keys.at(-1)];
-    const onBase = [ch.charCodeAt(0), ch.toLowerCase().charCodeAt(0)].includes(last) || (ch === " " && last === 544);
-    if (!onBase && layout()[1]) labelDevice(1);
+    labelDevice(layerOf(layout(), keys)); // what the switches do while the Num or Fn key is held
     pointAt(keys, "next");
     $("hint").textContent = `${ch === " " ? "Space" : ch}: ${describe(keys)}`;
   };
@@ -135,11 +135,13 @@ document.addEventListener("keydown", (event) => {
   if (looksLikeChord(event.timeStamp)) {
     notice("Your device just typed a whole word: chording is on. Turn it off while you learn the letters (Device Manager, Settings, Chording).");
   }
-  if (event.key.length !== 1) return;
+  const special = steps[state.step].special && LABELS[event.key];
+  if (!special && event.key.length !== 1) return;
+  const typed = special || event.key;
   event.preventDefault();
 
   const expected = line[at];
-  const correct = event.key === expected;
+  const correct = typed === expected;
   if (!missed.has(at)) {
     const gap = lastTime === null ? null : event.timeStamp - lastTime;
     const ms = correct && gap !== null && gap < PAUSE ? gap : null;
@@ -149,7 +151,7 @@ document.addEventListener("keydown", (event) => {
   if (!correct) {
     missed.add(at);
     show();
-    const pressed = keysFor(layout(), event.key);
+    const pressed = keysFor(layout(), typed);
     if (pressed) {
       pointAt(pressed.slice(-1), "wrong");
       setTimeout(show, 500);

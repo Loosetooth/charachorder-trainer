@@ -1,5 +1,5 @@
 // What to practise next. Pure functions; the page keeps the state.
-import { indexOf, isLetter, keysFor } from "./layout.js";
+import { SPECIAL, indexOf, isLetter, keysFor } from "./layout.js";
 import { COMMON, RARER } from "./words.js";
 
 const WINDOW = 20; // attempts that count towards fluency
@@ -17,6 +17,10 @@ const STEPS = [
   ["Top thumb switch, up and in", "thumb1", ["n", "in"]],
   ["Middle thumb switch", "thumb2", ["s", "in", "out", "n"]],
 ];
+
+const SYMBOLS = "\\=[]:\"<>|`_(){}!+*&@#$%^~";
+// How symbols go with words: between two, in front of one, or around one. The others go after a word.
+const BETWEEN = "-/\\=_|+*&<>@^", BEFORE = "#$~", AROUND = ["()", "[]", "{}", '""', "``"];
 
 /** Split the characters into steps, one pair of switches at a time, for whatever layout is loaded. */
 export function buildSteps(layout) {
@@ -36,10 +40,14 @@ export function buildSteps(layout) {
   steps.push({ title: "Punctuation", chars: typeable(".,'?-;/") });
   if (keysFor(layout, "A")) steps.push({ title: "Capitals", chars: [CAPITALS] });
   steps.push({ title: "Numbers", chars: typeable("1234567890") });
+  const symbols = typeable(SYMBOLS), simple = (ch) => keysFor(layout, ch).length <= 2;
+  steps.push({ title: "Symbols, holding one key", chars: symbols.filter(simple) });
+  steps.push({ title: "Symbols, holding two keys", chars: symbols.filter((ch) => !simple(ch)) });
+  steps.push({ title: "Special keys", chars: typeable(Object.keys(SPECIAL)), special: true });
   return steps.filter((step) => step.chars.length);
 }
 
-export const statKey = (ch) => (/[A-Z]/.test(ch) ? CAPITALS : ch);
+export const statKey = (ch) => (/^[A-Z]$/.test(ch) ? CAPITALS : ch);
 
 /** Attempts are stored as milliseconds, 0 for correct but untimed, -1 for wrong. */
 export function record(stats, ch, correct, ms, goalWpm) {
@@ -78,13 +86,28 @@ const drill = (main, others, rng) => Array.from({ length: 8 }, () =>
   Array.from({ length: 2 + Math.floor(rng() * 3) }, (_, i) => (i === 0 || !others.length || rng() < 0.6 ? pick(main, rng) : pick(others, rng))).join(""),
 ).join(" ") + " ";
 
-/** One line of practice text for step `step`. New characters are introduced two at a time. */
+/** Special keys one at a time, as a list: the newest two and what came before, or all with the weak ones more often. */
+function specialLine(chars, seen, weakness, rng) {
+  const fresh = chars.filter((ch) => seen(ch) < INTRO).slice(0, 2);
+  const pool = fresh.length ? [...fresh, ...chars.filter((ch) => seen(ch) >= INTRO)] : chars;
+  const weights = pool.map((ch) => (fresh.includes(ch) ? 3 : weakness[ch]));
+  const line = [];
+  while (line.length < 12) {
+    const ch = pickWeighted(pool, weights, rng);
+    if (pool.length < 3 || ch !== line.at(-1)) line.push(ch);
+  }
+  return line;
+}
+
+/** One line of practice for step `step`: text, or a list of special keys. New characters are introduced two at a time. */
 export function makeLine(steps, step, stats, goalWpm, rng = Math.random) {
   const active = steps.slice(0, step + 1).flatMap((s) => s.chars);
   const seen = (ch) => stats[ch]?.recent.length ?? 0;
   const letters = active.filter(isLetter);
   const extras = active.filter((ch) => !isLetter(ch) && ch !== " ");
   const weakness = Object.fromEntries(active.map((ch) => [ch, 1.15 - measure(stats[ch], goalWpm).progress]));
+
+  if (steps[step].special) return specialLine(steps[step].chars, seen, weakness, rng);
 
   const fresh = steps[step].chars.filter((ch) => ch !== " " && ch !== CAPITALS && seen(ch) < INTRO);
   if (fresh.length) {
@@ -119,6 +142,9 @@ export function makeLine(steps, step, stats, goalWpm, rng = Math.random) {
       return ch + Array.from({ length: Math.floor(rng() * 3) }, () => pick(digits, rng)).join("");
     }
     if (ch === "'") return word + (word.endsWith("s") ? "'" : letters.includes("s") ? "'s" : "'");
-    return "-/".includes(ch) ? word + ch + pick(words, rng) : word + ch;
+    const pair = AROUND.find((p) => p.includes(ch) && [...p].every((c) => extras.includes(c)));
+    if (pair) return pair[0] + word + pair[1];
+    if (BEFORE.includes(ch)) return ch + word;
+    return BETWEEN.includes(ch) ? word + ch + pick(words, rng) : word + ch;
   }).join(" ") + " ";
 }

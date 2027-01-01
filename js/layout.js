@@ -13,6 +13,13 @@ const SHIFTED = Object.fromEntries(
   [...'!1@2#3$4%5^6&7*8(9)0_-+={[}]|\\:;"\'<,>.?/~`'].reduce((out, c, i, all) => (i % 2 ? out : [...out, [c, all[i + 1]]]), []),
 );
 
+/** Keys that type nothing: the label we show, the browser's name and the action code. */
+export const SPECIAL = {
+  Esc: ["Escape", 297], Tab: ["Tab", 299], "⏎": ["Enter", 296], "⌫": ["Backspace", 298], Del: ["Delete", 127],
+  "←": ["ArrowLeft", 336], "↓": ["ArrowDown", 337], "↑": ["ArrowUp", 338], "→": ["ArrowRight", 335],
+  ...Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`F${i + 1}`, [`F${i + 1}`, 314 + i]])),
+};
+
 export const isLetter = (ch) => /^[a-z]$/.test(ch);
 
 /** Index 0-89 to hand, switch and direction (press, n, e, s, w). */
@@ -31,19 +38,21 @@ export function indexOf(hand, name, dir) {
 
 const find = (layer, codes) => layer.flatMap((code, i) => (codes.includes(code) ? [i] : []));
 
-/** Every way to type a character; each way lists the keys to hold, then the key to push. */
+/** Every way to type a character or special key; each way lists the keys to hold, then the key to push. */
 function ways(layout, ch) {
-  const codes = ch === " " ? [32, SPACE_RIGHT] : [ch.charCodeAt(0)];
-  const base = /[A-Z]/.test(ch) ? ch.toLowerCase() : SHIFTED[ch];
+  const codes = ch === " " ? [32, SPACE_RIGHT] : [SPECIAL[ch]?.[1] ?? ch.charCodeAt(0)];
+  const base = /^[A-Z]$/.test(ch) ? ch.toLowerCase() : SHIFTED[ch];
   const out = [];
   const add = (wanted, holds) => {
-    for (const [layer, extra] of [[0, []], [1, [HOLD.layer2]]]) {
+    for (const [layer, extra] of [[0, []], [1, [HOLD.layer2]], [2, [HOLD.layer3]]]) {
       if (!layout[layer]) continue;
       for (const key of find(layout[layer], wanted)) {
-        const held = [...holds, ...extra].map((pair) => {
-          const at = find(layout[0], pair);
-          return at.find((i) => position(i).hand !== position(key).hand) ?? at[0];
-        });
+        // Hold the layer key with the other hand. Shift then goes to a switch that is still free: one switch cannot go two ways.
+        const held = [];
+        for (const pair of [...extra, ...holds]) {
+          const free = find(layout[0], pair).filter((i) => ![key, ...held].some((k) => Math.floor(k / 5) === Math.floor(i / 5)));
+          held.push(free.find((i) => position(i).hand !== position(key).hand) ?? free[0]);
+        }
         if (!held.includes(undefined)) out.push([...held, key]);
       }
     }
